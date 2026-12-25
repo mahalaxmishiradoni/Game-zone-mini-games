@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Whack-a-Mole – GameZone</title>
+  <link rel="stylesheet" href="../css/style.css" />
+  <link rel="stylesheet" href="../css/games.css" />
+  <style>
+    /* Two-player split layout */
+    .wam-two-layout {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+    }
+    .wam-player-panel {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+    }
+    .wam-player-panel h3 { font-size: 1rem; }
+    @media (max-width: 600px) {
+      .wam-two-layout { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body class="game-page">
+
+  <header class="navbar">
+    <div class="container">
+      <div class="navbar__inner">
+        <a href="../index.html" class="navbar__logo">
+          <div class="navbar__logo-icon">🎮</div>
+          <span class="navbar__logo-text">Game<span>Zone</span></span>
+        </a>
+        <a href="../index.html" class="btn btn-ghost">← Back to Home</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="game-main">
+    <div class="container">
+      <div class="game-header">
+        <h1 class="game-header__title">🔨 Whack-a-Mole</h1>
+        <p class="game-header__subtitle">Hit as many moles as possible in 30 seconds!</p>
+      </div>
+
+      <!-- Mode Selector -->
+      <div class="mode-selector" id="modeSelector">
+        <h3>Choose mode &amp; difficulty</h3>
+        <div class="mode-grid">
+          <button class="mode-btn" data-mode="single">
+            <span class="icon">🎯</span>
+            <span class="label">Single Player</span>
+            <span class="sublabel">30 second challenge</span>
+          </button>
+          <button class="mode-btn" data-mode="two">
+            <span class="icon">⚔️</span>
+            <span class="label">Two Players</span>
+            <span class="sublabel">Compete side by side</span>
+          </button>
+        </div>
+        <div class="difficulty-row">
+          <button class="diff-btn selected" data-diff="easy">Easy</button>
+          <button class="diff-btn" data-diff="normal">Normal</button>
+          <button class="diff-btn" data-diff="hard">Hard</button>
+        </div>
+        <button class="btn btn-primary btn-lg" id="startBtn">Start Game</button>
+      </div>
+
+      <div class="game-layout" id="gameSection" style="display:none">
+        <div>
+          <!-- HUD -->
+          <div class="game-hud">
+            <div class="hud-stat">
+              <span class="hud-stat__label">Time Left</span>
+              <span class="hud-stat__value" id="hudTimer">30</span>
+            </div>
+            <div class="hud-divider"></div>
+            <div class="hud-stat" id="scoreStatSingle">
+              <span class="hud-stat__label">Score</span>
+              <span class="hud-stat__value accent-mint" id="hudScore">0</span>
+            </div>
+            <div class="hud-divider" id="p2hud-div" style="display:none"></div>
+            <div class="hud-stat" id="scoreStatP1" style="display:none">
+              <span class="hud-stat__label">Player 1</span>
+              <span class="hud-stat__value accent-blue" id="hudP1">0</span>
+            </div>
+            <div class="hud-divider" style="display:none" id="p2hud-div2"></div>
+            <div class="hud-stat" id="scoreStatP2" style="display:none">
+              <span class="hud-stat__label">Player 2</span>
+              <span class="hud-stat__value accent-pink" id="hudP2">0</span>
+            </div>
+            <div class="hud-divider"></div>
+            <div class="hud-stat">
+              <span class="hud-stat__label">High Score</span>
+              <span class="hud-stat__value" id="hudHigh">0</span>
+            </div>
+          </div>
+
+          <!-- Game Area -->
+          <div class="game-area" id="gameArea">
+
+            <!-- Single-player grid -->
+            <div class="mole-grid" id="singleGrid"></div>
+
+            <!-- Two-player grids -->
+            <div class="wam-two-layout" id="twoLayout" style="display:none">
+              <div class="wam-player-panel">
+                <h3 style="color:var(--blue-dark)">🔵 Player 1</h3>
+                <div class="mole-grid" id="gridP1"></div>
+              </div>
+              <div class="wam-player-panel">
+                <h3 style="color:var(--pink-dark)">🔴 Player 2</h3>
+                <div class="mole-grid" id="gridP2"></div>
+              </div>
+            </div>
+
+            <p style="font-size:.8rem;color:var(--text-muted)">Click the moles before they disappear!</p>
+
+            <div class="game-overlay hidden" id="gameOverlay">
+              <div class="overlay-icon" id="overlayIcon">🎉</div>
+              <h2 class="overlay-title" id="overlayTitle">Time's Up!</h2>
+              <p class="overlay-message" id="overlayMsg"></p>
+              <div class="overlay-score" id="overlayScore"></div>
+              <div class="overlay-actions">
+                <button class="btn btn-primary" id="overlayRestart">Play Again</button>
+                <button class="btn btn-secondary" id="overlayChange">Change Mode</button>
+                <a href="../index.html" class="btn btn-ghost">🏠 Home</a>
+              </div>
+            </div>
+          </div>
+
+          <div class="game-controls" style="margin-top:16px">
+            <button class="btn btn-secondary" id="restartBtn">🔄 Restart</button>
+            <button class="btn btn-ghost"     id="newGameBtn">Change Mode</button>
+            <a href="../index.html" class="btn btn-ghost">🏠 Home</a>
+          </div>
+        </div>
+
+        <aside class="game-sidebar">
+          <div class="sidebar-card">
+            <h4>📖 How to Play</h4>
+            <ul class="instructions-list">
+              <li data-n="1">Moles pop out of their holes randomly.</li>
+              <li data-n="2">Click a mole as fast as you can to score +1.</li>
+              <li data-n="3">Moles disappear quickly — don't miss!</li>
+              <li data-n="4">In Hard mode, grey decoy moles appear. Clicking them costs -1.</li>
+              <li data-n="5">In Two-Player mode, each player has their own grid.</li>
+            </ul>
+          </div>
+          <div class="sidebar-card">
+            <h4>🏆 High Score</h4>
+            <div class="score-list">
+              <div class="score-row">
+                <span class="label">Personal Best</span>
+                <span class="value" id="hsDisplay">—</span>
+              </div>
+            </div>
+          </div>
+        </aside>
+      </div>
+
+    </div>
+  </main>
+
+  <script src="../js/storage.js"></script>
+  <script src="whack-a-mole.js"></script>
+</body>
+</html>

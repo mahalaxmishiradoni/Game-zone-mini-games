@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Snake Game – GameZone</title>
+  <link rel="stylesheet" href="../css/style.css" />
+  <link rel="stylesheet" href="../css/games.css" />
+  <style>
+    #snakeCanvas {
+      border-radius: 12px;
+      border: 2px solid var(--border);
+      background: #f0f7ff;
+      display: block;
+      max-width: 100%;
+      touch-action: none;
+    }
+    .swipe-hint {
+      font-size: .78rem;
+      color: var(--text-muted);
+      text-align: center;
+      margin-top: 4px;
+    }
+  </style>
+</head>
+<body class="game-page">
+
+  <header class="navbar">
+    <div class="container">
+      <div class="navbar__inner">
+        <a href="../index.html" class="navbar__logo">
+          <div class="navbar__logo-icon">🎮</div>
+          <span class="navbar__logo-text">Game<span>Zone</span></span>
+        </a>
+        <a href="../index.html" class="btn btn-ghost">← Back to Home</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="game-main">
+    <div class="container">
+      <div class="game-header">
+        <h1 class="game-header__title">🐍 Snake Game</h1>
+        <p class="game-header__subtitle">Eat fruit, grow longer, don't crash!</p>
+      </div>
+
+      <!-- Mode Selector -->
+      <div class="mode-selector" id="modeSelector">
+        <h3>Choose difficulty</h3>
+        <div class="mode-grid">
+          <button class="mode-btn" data-speed="slow">
+            <span class="icon">🐢</span>
+            <span class="label">Slow</span>
+            <span class="sublabel">Relaxed pace</span>
+          </button>
+          <button class="mode-btn selected" data-speed="normal">
+            <span class="icon">🐍</span>
+            <span class="label">Normal</span>
+            <span class="sublabel">Classic speed</span>
+          </button>
+          <button class="mode-btn" data-speed="fast">
+            <span class="icon">⚡</span>
+            <span class="label">Fast</span>
+            <span class="sublabel">Expert mode</span>
+          </button>
+        </div>
+        <button class="btn btn-primary btn-lg" id="startBtn">Start Game</button>
+      </div>
+
+      <div class="game-layout" id="gameSection" style="display:none">
+        <div>
+          <!-- HUD -->
+          <div class="game-hud">
+            <div class="hud-stat">
+              <span class="hud-stat__label">Score</span>
+              <span class="hud-stat__value accent-blue" id="hudScore">0</span>
+            </div>
+            <div class="hud-divider"></div>
+            <div class="hud-stat">
+              <span class="hud-stat__label">High Score</span>
+              <span class="hud-stat__value" id="hudHigh">0</span>
+            </div>
+            <div class="hud-divider"></div>
+            <div class="hud-stat">
+              <span class="hud-stat__label">Level</span>
+              <span class="hud-stat__value accent-mint" id="hudLevel">1</span>
+            </div>
+          </div>
+
+          <!-- Game Area -->
+          <div class="game-area">
+            <canvas id="snakeCanvas" width="400" height="400"></canvas>
+            <p class="swipe-hint">Arrow keys or WASD to move · Space to pause</p>
+
+            <div class="game-overlay hidden" id="gameOverlay">
+              <div class="overlay-icon" id="overlayIcon">💀</div>
+              <h2 class="overlay-title" id="overlayTitle">Game Over</h2>
+              <p class="overlay-message" id="overlayMsg"></p>
+              <div class="overlay-score" id="overlayScore"></div>
+              <div class="overlay-actions">
+                <button class="btn btn-primary" id="overlayRestart">Play Again</button>
+                <button class="btn btn-secondary" id="overlayChange">Change Speed</button>
+                <a href="../index.html" class="btn btn-ghost">🏠 Home</a>
+              </div>
+            </div>
+          </div>
+
+          <!-- Mobile D-pad -->
+          <div style="display:grid;grid-template-columns:repeat(3,56px);grid-template-rows:repeat(2,56px);gap:6px;justify-content:center;margin-top:16px">
+            <div></div>
+            <button class="btn btn-secondary" id="dUp"   style="border-radius:12px;font-size:1.2rem" aria-label="Up">↑</button>
+            <div></div>
+            <button class="btn btn-secondary" id="dLeft" style="border-radius:12px;font-size:1.2rem" aria-label="Left">←</button>
+            <button class="btn btn-secondary" id="dDown" style="border-radius:12px;font-size:1.2rem" aria-label="Down">↓</button>
+            <button class="btn btn-secondary" id="dRight"style="border-radius:12px;font-size:1.2rem" aria-label="Right">→</button>
+          </div>
+
+          <div class="game-controls" style="margin-top:16px">
+            <button class="btn btn-primary"   id="pauseBtn">⏸ Pause</button>
+            <button class="btn btn-secondary" id="restartBtn">🔄 Restart</button>
+            <button class="btn btn-ghost"     id="newGameBtn">Change Speed</button>
+            <a href="../index.html" class="btn btn-ghost">🏠 Home</a>
+          </div>
+        </div>
+
+        <aside class="game-sidebar">
+          <div class="sidebar-card">
+            <h4>📖 How to Play</h4>
+            <ul class="instructions-list">
+              <li data-n="1">Use Arrow keys or WASD to steer the snake.</li>
+              <li data-n="2">Eat the 🍎 to grow longer and earn points.</li>
+              <li data-n="3">The snake speeds up every 5 points.</li>
+              <li data-n="4">Avoid hitting the walls or your own tail.</li>
+              <li data-n="5">Press Space or the Pause button to pause.</li>
+            </ul>
+          </div>
+          <div class="sidebar-card">
+            <h4>🏆 High Score</h4>
+            <div class="score-list">
+              <div class="score-row">
+                <span class="label">Personal Best</span>
+                <span class="value" id="hsDisplay">—</span>
+              </div>
+            </div>
+          </div>
+        </aside>
+      </div>
+
+    </div>
+  </main>
+
+  <script src="../js/storage.js"></script>
+  <script src="snake.js"></script>
+</body>
+</html>
